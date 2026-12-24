@@ -1,0 +1,19 @@
+# Local Postgres only. The apps are started by bench/local.py.
+name: coldstart
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: lab
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "lab", "-d", "lab"]
+      interval: 1s
+      retries: 30
+    networks: [lab]
+networks:
+  lab:
+    name: coldstart
